@@ -21,6 +21,8 @@ const PUBLIC_EXACT = new Set([
   // スタンプカード（お客さんがLINEから開く）。本人はLINEのトークンでルートの中で確かめる
   "/api/stamp/me",
   "/api/line/friendship",
+  // お客さんが写真・動画を送るための鍵（/e/photo）。一覧と削除の /api/photo は含まない
+  "/api/photo/upload",
   // 外部サービスから戻ってくる先。ここを止めると連携が壊れる
   "/api/freee/callback",
   "/api/google/callback",

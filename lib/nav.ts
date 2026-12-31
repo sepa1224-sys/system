@@ -23,6 +23,7 @@ export const NAV_GROUPS: NavGroup[] = [
     { href: "/kitchen", label: "KDS" },
     { href: "/stamp", label: "スタンプカード" },
     { href: "/schedule", label: "店舗予定" },
+    { href: "/photos", label: "届いた写真" },
     { href: "/instagram", label: "インスタ" },
     { href: "/threads", label: "Threads" },
   ]),
