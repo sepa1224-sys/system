@@ -39,6 +39,7 @@ export default function PhotoDrop({ box }: { box: { id: string; title: string } 
         access: "private",
         handleUploadUrl: "/api/photo/upload",
         contentType: TYPES[ext],
+        clientPayload: String(it.file.size),
         multipart: it.file.size > 8 * 1024 * 1024,
         onUploadProgress: (p) => patch(it.key, { pct: Math.round(p.percentage) }),
       });

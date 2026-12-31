@@ -9,7 +9,13 @@ export const dynamic = "force-dynamic";
 export async function GET(req: NextRequest) {
   try {
     const box = PHOTO_BOXES.find((b) => b.id === req.nextUrl.searchParams.get("box")) ?? PHOTO_BOXES[PHOTO_BOXES.length - 1];
-    const { blobs } = await list({ prefix: `photo/${box.id}/`, limit: 1000 });
+    const blobs = [];
+    let cursor: string | undefined;
+    do {
+      const r = await list({ prefix: `photo/${box.id}/`, limit: 1000, cursor });
+      blobs.push(...r.blobs);
+      cursor = r.hasMore ? r.cursor : undefined;
+    } while (cursor);
     const validUntil = Date.now() + 6 * 3600_000;
     const token = blobs.length ? await issueSignedToken({ pathname: "*", operations: ["get"], validUntil }) : null;
     const items = [];
