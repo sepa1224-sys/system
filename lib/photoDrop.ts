@@ -42,7 +42,7 @@ export const TYPES: Record<string, string> = {
 export const MAX_IMAGE = 50 * 1024 * 1024;
 export const MAX_VIDEO = 1024 * 1024 * 1024;
 /** 1つの箱の上限。いたずらで上げ続けられたときの歯止め */
-export const MAX_FILES = 1000;
+export const MAX_FILES = 3000;
 export const MAX_TOTAL = 50 * 1024 * 1024 * 1024;
 
 export const isVideo = (ext: string) => (TYPES[ext] ?? "").startsWith("video/");
