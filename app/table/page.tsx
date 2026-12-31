@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import Nav from "@/components/Nav";
+import KdsPanel from "@/components/KdsPanel";
 import StampIssue, { rememberStampAmount } from "@/components/StampIssue";
 import { SET_WITH_DRINK, setDrinksInSeason, setNote } from "@/lib/setMenu";
 
@@ -132,7 +133,10 @@ function autoMode(): "day" | "night" {
 //   パーティでも普段でも出す              … ビール・ハイボール・サワー・お茶割り・カクテル・ソフトドリンク・グッズ
 //   それ以外（フード・カフェ・ワインなど）… 普段だけ
 const PARTY_ONLY_CATEGORIES = new Set(["🎆 パーティ参加費", "🌵 テキーラ", "🍿 スナック"]);
+// いま開いているイベントの料金。どの画面でも一番上に出す。終わったらSquareから消せば出なくなる
+const EVENT_FEE = "🎆 カウントダウン";
 const PARTY_SHARED_CATEGORIES = new Set([
+  EVENT_FEE,
   "🍺 ビール", "🥃 ハイボール", "🍋 サワー", "🍵 お茶割り", "🍸 カクテル", "🥤 ソフトドリンク", "👕 グッズ",
 ]);
 // カテゴリは違うがパーティメニューに載っているもの（モクテル）
@@ -816,6 +820,7 @@ export default function TablePage() {
     : currentOrder?.total ?? 0;
 
   return (
+    <div className="tk-split">
     <div className="wrap">
       <header>
         <h1>🛎️ 注文</h1>
@@ -923,6 +928,7 @@ export default function TablePage() {
                   const fee = "🎆 パーティ参加費";
                   cats = [fee, ...cats.filter(c => c !== fee)].filter(c => grouped[c]);
                 }
+                if (grouped[EVENT_FEE]) cats = [EVENT_FEE, ...cats.filter(c => c !== EVENT_FEE)];
 
                 return cats.map(cat => (
                   <div className="card" key={cat}>
@@ -1797,10 +1803,11 @@ export default function TablePage() {
               const cat = item.category || "その他";
               (grouped[cat] ??= []).push(item);
             }
-            const cats = [
+            let cats = [
               ...catOrder.filter(c => grouped[c]),
               ...Object.keys(grouped).filter(c => !catOrder.includes(c)),
             ];
+            if (grouped[EVENT_FEE]) cats = [EVENT_FEE, ...cats.filter(c => c !== EVENT_FEE)];
 
             return cats.map(cat => (
               <div className="card" key={cat}>
@@ -2012,6 +2019,8 @@ export default function TablePage() {
         </div>
       )}
     </div>
+    <KdsSide />
+    </div>
   );
 }
 
@@ -2025,6 +2034,25 @@ export default function TablePage() {
  * 種類が多いと縦1列では画面からはみ出すので、7つ以上は2列にしてスクロールできるようにする。
  * 仕込み在庫が0のホットサンドは選べない（セットの中身として選ぶ場合も含む）。
  */
+// 注文画面の右に出すキッチンの一覧。スマホは幅が足りないので出さない（今までどおり「🍳 キッチン」から開く）。
+// 出していないときに裏で6秒ごとの読み込みが走らないよう、CSSで隠すのではなく部品ごと外す。
+function KdsSide() {
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const q = window.matchMedia("(min-width: 700px)");
+    const f = () => setWide(q.matches);
+    f();
+    q.addEventListener("change", f);
+    return () => q.removeEventListener("change", f);
+  }, []);
+  if (!wide) return null;
+  return (
+    <aside className="tk-kds" aria-label="キッチン">
+      <KdsPanel embedded />
+    </aside>
+  );
+}
+
 function VariantPicker({
   item,
   stock,
